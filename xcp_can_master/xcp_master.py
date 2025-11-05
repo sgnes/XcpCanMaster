@@ -3,7 +3,7 @@
 
 import threading
 import time
-from typing import Callable, Dict, List, Optional, Tuple, Any
+from typing import Callable, Dict, List, Literal, Optional, Tuple, Any
 
 import can
 from loguru import logger
@@ -15,90 +15,90 @@ from loguru import logger
 # PIDs
 PID_RES = 0xFF
 PID_ERR = 0xFE
-PID_EV  = 0xFD
+PID_EV = 0xFD
 
 # Standard commands (Table 24)
-CMD_CONNECT                = 0xFF
-CMD_DISCONNECT             = 0xFE
-CMD_GET_STATUS             = 0xFD
-CMD_SYNCH                  = 0xFC
-CMD_GET_COMM_MODE_INFO     = 0xFB
-CMD_GET_ID                 = 0xFA
-CMD_SET_REQUEST            = 0xF9
-CMD_GET_SEED               = 0xF8
-CMD_UNLOCK                 = 0xF7
-CMD_SET_MTA                = 0xF6
-CMD_UPLOAD                 = 0xF5
-CMD_SHORT_UPLOAD           = 0xF4
-CMD_BUILD_CHECKSUM         = 0xF3
-CMD_TRANSPORT_LAYER_CMD    = 0xF2
-CMD_USER_CMD               = 0xF1
+CMD_CONNECT = 0xFF
+CMD_DISCONNECT = 0xFE
+CMD_GET_STATUS = 0xFD
+CMD_SYNCH = 0xFC
+CMD_GET_COMM_MODE_INFO = 0xFB
+CMD_GET_ID = 0xFA
+CMD_SET_REQUEST = 0xF9
+CMD_GET_SEED = 0xF8
+CMD_UNLOCK = 0xF7
+CMD_SET_MTA = 0xF6
+CMD_UPLOAD = 0xF5
+CMD_SHORT_UPLOAD = 0xF4
+CMD_BUILD_CHECKSUM = 0xF3
+CMD_TRANSPORT_LAYER_CMD = 0xF2
+CMD_USER_CMD = 0xF1
 
 # Calibration (Table 25)
-CMD_DOWNLOAD               = 0xF0
-CMD_DOWNLOAD_NEXT          = 0xEF
-CMD_DOWNLOAD_MAX           = 0xEE
-CMD_SHORT_DOWNLOAD         = 0xED
-CMD_MODIFY_BITS            = 0xEC
+CMD_DOWNLOAD = 0xF0
+CMD_DOWNLOAD_NEXT = 0xEF
+CMD_DOWNLOAD_MAX = 0xEE
+CMD_SHORT_DOWNLOAD = 0xED
+CMD_MODIFY_BITS = 0xEC
 
 # Page switching (Table 26)
-CMD_SET_CAL_PAGE           = 0xEB
-CMD_GET_CAL_PAGE           = 0xEA
+CMD_SET_CAL_PAGE = 0xEB
+CMD_GET_CAL_PAGE = 0xEA
 CMD_GET_PAG_PROCESSOR_INFO = 0xE9
-CMD_GET_SEGMENT_INFO       = 0xE8
-CMD_GET_PAGE_INFO          = 0xE7
-CMD_SET_SEGMENT_MODE       = 0xE6
-CMD_GET_SEGMENT_MODE       = 0xE5
-CMD_COPY_CAL_PAGE          = 0xE4
+CMD_GET_SEGMENT_INFO = 0xE8
+CMD_GET_PAGE_INFO = 0xE7
+CMD_SET_SEGMENT_MODE = 0xE6
+CMD_GET_SEGMENT_MODE = 0xE5
+CMD_COPY_CAL_PAGE = 0xE4
 
 # DAQ/STIM basic (Table 27)
-CMD_SET_DAQ_PTR            = 0xE2
-CMD_WRITE_DAQ              = 0xE1
-CMD_SET_DAQ_LIST_MODE      = 0xE0
-CMD_GET_DAQ_LIST_MODE      = 0xDF
-CMD_START_STOP_SYNCH       = 0xDE
-CMD_START_STOP_DAQ_LIST    = 0xDD
-CMD_GET_DAQ_CLOCK          = 0xDC
-CMD_READ_DAQ               = 0xDB
+CMD_SET_DAQ_PTR = 0xE2
+CMD_WRITE_DAQ = 0xE1
+CMD_SET_DAQ_LIST_MODE = 0xE0
+CMD_GET_DAQ_LIST_MODE = 0xDF
+CMD_START_STOP_SYNCH = 0xDE
+CMD_START_STOP_DAQ_LIST = 0xDD
+CMD_GET_DAQ_CLOCK = 0xDC
+CMD_READ_DAQ = 0xDB
 CMD_GET_DAQ_PROCESSOR_INFO = 0xDA
-CMD_GET_DAQ_RESOLUTION_INFO= 0xD9
-CMD_GET_DAQ_EVENT_INFO     = 0xD7
-CMD_WRITE_DAQ_MULTIPLE     = 0xC7
-CMD_DTO_CTR_PROPERTIES     = 0xC5
+CMD_GET_DAQ_RESOLUTION_INFO = 0xD9
+CMD_GET_DAQ_EVENT_INFO = 0xD7
+CMD_WRITE_DAQ_MULTIPLE = 0xC7
+CMD_DTO_CTR_PROPERTIES = 0xC5
 
 # DAQ/STIM static (Table 28)
-CMD_CLEAR_DAQ_LIST         = 0xE3
-CMD_GET_DAQ_LIST_INFO      = 0xD8
+CMD_CLEAR_DAQ_LIST = 0xE3
+CMD_GET_DAQ_LIST_INFO = 0xD8
 
 # DAQ/STIM dynamic (Table 29)
-CMD_FREE_DAQ               = 0xD6
-CMD_ALLOC_DAQ              = 0xD5
-CMD_ALLOC_ODT              = 0xD4
-CMD_ALLOC_ODT_ENTRY        = 0xD3
+CMD_FREE_DAQ = 0xD6
+CMD_ALLOC_DAQ = 0xD5
+CMD_ALLOC_ODT = 0xD4
+CMD_ALLOC_ODT_ENTRY = 0xD3
 
 # Programming (Table 30)
-CMD_PROGRAM_START          = 0xD2
-CMD_PROGRAM_CLEAR          = 0xD1
-CMD_PROGRAM                = 0xD0
-CMD_PROGRAM_RESET          = 0xCF
+CMD_PROGRAM_START = 0xD2
+CMD_PROGRAM_CLEAR = 0xD1
+CMD_PROGRAM = 0xD0
+CMD_PROGRAM_RESET = 0xCF
 CMD_GET_PGM_PROCESSOR_INFO = 0xCE
-CMD_GET_SECTOR_INFO        = 0xCD
-CMD_PROGRAM_PREPARE        = 0xCC
-CMD_PROGRAM_FORMAT         = 0xCB
-CMD_PROGRAM_NEXT           = 0xCA
-CMD_PROGRAM_MAX            = 0xC9
-CMD_PROGRAM_VERIFY         = 0xC8
+CMD_GET_SECTOR_INFO = 0xCD
+CMD_PROGRAM_PREPARE = 0xCC
+CMD_PROGRAM_FORMAT = 0xCB
+CMD_PROGRAM_NEXT = 0xCA
+CMD_PROGRAM_MAX = 0xC9
+CMD_PROGRAM_VERIFY = 0xC8
 
 # Time synchronization (Table 31)
 CMD_TIME_CORRELATION_PROPERTIES = 0xC6
 
 # Command spaces (Table 32) multiplexed under 0xC0
-CMD_SPACE_0xC0             = 0xC0
-C0_SUB_GET_VERSION         = 0x00
+CMD_SPACE_0xC0 = 0xC0
+C0_SUB_GET_VERSION = 0x00
 C0_SUB_SET_DAQ_PACKED_MODE = 0x01
 C0_SUB_GET_DAQ_PACKED_MODE = 0x02
-C0_SUB_SW_DBG_OVER_XCP     = 0xFC
-C0_SUB_MCD_1_POD_BS        = 0xFD
+C0_SUB_SW_DBG_OVER_XCP = 0xFC
+C0_SUB_MCD_1_POD_BS = 0xFD
 
 # Error codes (updated per table)
 XCP_ERROR_INFO = {
@@ -128,7 +128,6 @@ XCP_ERROR_INFO = {
 
 
 
-
 class XcpCanMaster:
     """
     Minimal XCP master over CAN/CAN FD using python-can.
@@ -149,7 +148,7 @@ class XcpCanMaster:
         extended: bool = True,
         is_fd: bool = False,
         default_timeout: float = 0.5,
-        byteorder:str = "little"
+        byteorder: Literal["little", "big"] = "little"
     ):
         """
         - bus: a configured python-can Bus
@@ -175,7 +174,7 @@ class XcpCanMaster:
         self.max_bs = 0
         self.min_st = 0
         self.queue_size = 0
-        self.driver_version = ""
+        self.driver_version = 0
 
         # Request/response coordination
         self._lock = threading.Lock()
